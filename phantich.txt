@@ -1,0 +1,150 @@
+PHAN TICH VA THIET KE — AHAMOVE ROUTE CLI
+
+1. INPUT / OUTPUT VA EDGE CASES CUA TUNG CHUC NANG
+
+Chuc nang 1 — Xem lo trinh
+- Input: route (list ten cac diem dung theo thu tu di).
+- Output thuong: In mot dong dang "1. A -> 2. B -> ...". Neu lo trinh rong thi in "Lo trinh dang trong.".
+- Edge cases:
+  - Lo trinh rong (0 diem dung): khong loi, in thong bao lo trinh rong.
+  - Lo trinh 1 diem dung: in dung 1 diem, khong co dau "->".
+
+Chuc nang 2 — Chen diem dung (insert_stop(route, pos, name))
+- Input: route, pos (vi tri tu 1 den len(route) + 1), name (chuoi ten diem dung).
+- Output thuong: Chen ten da chuan hoa vao vi tri pos - 1, dich cac phan tu phia sau sang phai, tra ve so diem phai dich. CLI in "Da chen vao vi tri <i> (dich <k> diem).".
+- Edge cases (lo trinh giu nguyen khi loi):
+  - Bay 1 (Chen o hai dau): chen o cuoi (pos == len(route) + 1) dich 0 diem; chen o dau (pos == 1) dich n diem (voi n la so diem ban dau).
+  - Bay 2 (Vong dich dung chieu): them 1 o o cuoi roi dich tu cuoi ve vi tri chen (chi so giam dan) de khong ghi de mat diem dung.
+  - Bay 5 (Nhap sai): vi tri khong phai so nguyen -> bao "Vi tri phai la so nguyen"; vi tri ngoai khoang [1, len(route) + 1] -> bao "Vi tri phai tu 1 den <len + 1>"; ten rong hoac dai qua 40 ky tu -> bao "Ten diem dung phai co tu 1 den 40 ky tu".
+
+Chuc nang 3 — Xoa diem dung (remove_stop(route, pos))
+- Input: route, pos (vi tri tu 1 den len(route)).
+- Output thuong: Xoa diem tai pos - 1, dich cac phan tu phia sau sang trai, bo o cuoi bang pop(), tra ve (ten_da_xoa, so_diem_dich). CLI in "Da xoa <ten> (dich <k> diem).".
+- Edge cases (lo trinh giu nguyen khi loi):
+  - Bay 1 (Xoa o cuoi / dau): xoa diem cuoi (pos == len(route)) dich 0 diem; xoa diem dau (pos == 1) dich n - 1 diem.
+  - Bay 2 (Vong dich dung chieu): dich tu vi tri xoa tien ve cuoi (chi so tang dan) de khong ghi de mat diem ke tiep.
+  - Bay 5 (Nhap sai): lo trinh rong hoac vi tri ngoai khoang [1, len(route)] -> bao "Vi tri phai tu 1 den <len>"; vi tri khong phai so nguyen -> bao "Vi tri phai la so nguyen".
+
+Chuc nang 4 — Sap lai lo trinh (reverse_range, reverse_route, rotate_route)
+- Input: route, va k (diem bat dau moi, 1 <= k <= len(route) khi chon xoay).
+- Output thuong: Dao tai cho bang doi cho hai chi so, tra ve so lan doi cho.
+- Edge cases:
+  - Bay 3 (Xoay o bien): bat dau tu diem 1 (k == 1) -> giu nguyen lo trinh, doi cho 0 lan; bat dau tu diem cuoi (k == len(route)) -> diem cuoi len dau, cac diem truoc do giu nguyen thu tu.
+  - Bay 4 (Lo trinh dai): xoay 200.000 diem chay tai cho trong O(n) thoi gian va O(1) bo nho phu, hoan thanh nhanh trong chua toi 2 giay.
+  - Bay 5 (Nhap sai): k ngoai khoang [1, len(route)] hoac lo trinh rong -> bao "Vi tri phai tu 1 den <len>"; k khong phai so nguyen -> bao "Vi tri phai la so nguyen"; menu phu chon sai -> bao loi va quay lai menu chinh.
+
+Chuc nang 5 — Thoat va Menu chinh sai
+- Chon 5: thoat vong lap an toan.
+- Nhap lua chon menu chinh khong hop le: in "Lua chon khong hop le, vui long nhap so tu 1 den 5.".
+
+
+2. LUONG CHUONG TRINH (MA GIA)
+
+Ham insert_stop(route, pos, name):
+  max_pos = len(route) + 1
+  neu pos khong la int hoac pos < 1 hoac pos > max_pos:
+    bao ValueError("Vi tri phai tu 1 den " + max_pos)
+  clean_name = check_name(name)
+  route.append("")
+  target = pos - 1
+  dich = 0
+  for i tu len(route) - 1 giam dan ve target + 1:
+    route[i] = route[i - 1]
+    dich += 1
+  route[target] = clean_name
+  tra ve dich
+
+Ham remove_stop(route, pos):
+  n = len(route)
+  neu n == 0 hoac pos khong la int hoac pos < 1 hoac pos > n:
+    bao ValueError("Vi tri phai tu 1 den " + n)
+  target = pos - 1
+  removed = route[target]
+  dich = 0
+  for i tu target den n - 2:
+    route[i] = route[i + 1]
+    dich += 1
+  route.pop()
+  tra ve (removed, dich)
+
+Ham reverse_range(route, i, j):
+  swaps = 0
+  while i < j:
+    route[i], route[j] = route[j], route[i]
+    swaps += 1
+    i += 1
+    j -= 1
+  tra ve swaps
+
+Ham reverse_route(route):
+  neu len(route) <= 1:
+    tra ve 0
+  tra ve reverse_range(route, 0, len(route) - 1)
+
+Ham rotate_route(route, k):
+  n = len(route)
+  neu n == 0 hoac k khong la int hoac k < 1 hoac k > n:
+    bao ValueError("Vi tri phai tu 1 den " + n)
+  neu k == 1 hoac n == 1:
+    tra ve 0
+  swaps = 0
+  swaps += reverse_range(route, 0, k - 2)
+  swaps += reverse_range(route, k - 1, n - 1)
+  swaps += reverse_range(route, 0, n - 1)
+  tra ve swaps
+
+Ham main():
+  route = make_route()
+  lap vo han:
+    show_menu()
+    choice = doc lua chon
+    neu choice == "1": in lo trinh
+    nguoc lai neu choice == "2": doc pos, name -> goi insert_stop -> in ket qua (hoac "Loi: ...")
+    nguoc lai neu choice == "3": doc pos -> goi remove_stop -> in ket qua (hoac "Loi: ...")
+    nguoc lai neu choice == "4": menu phu (1 dao nguoc, 2 xoay tu diem k) -> in ket qua (hoac "Loi: ...")
+    nguoc lai neu choice == "5": thoat vong lap
+    nguoc lai: in "Lua chon khong hop le, vui long nhap so tu 1 den 5."
+
+
+3. SO DIEM PHAI DICH KHI CHEN, XOA VA DO PHUC TAP BIG-O
+
+Gia su truoc thao tac lo trinh co n diem dung (voi vi tri chen/xoa la p, 1 <= p <= n):
+
+Thao tac         | Vi tri dau | Vi tri giua (p) | Vi tri cuoi | Big-O thoi gian
+-----------------+------------+-----------------+-------------+-----------------------------
+Chen (insert)    | n diem     | n - p + 1 diem  | 0 diem      | O(n) (tot nhat O(1) o cuoi)
+Xoa (remove)     | n - 1 diem | n - p diem      | 0 diem      | O(n) (tot nhat O(1) o cuoi)
+Dao doan / route | -          | -               | -           | O(n)
+Xoay (rotate)    | -          | -               | -           | O(n)
+
+Giai thich chieu dich:
+- Khi chen, phai dich tu cuoi ve vi tri chen (chi so giam dan) de moi phan tu duoc chuyen sang phai truoc khi bi ghi de.
+- Khi xoa, phai dich tu vi tri xoa tien ve cuoi (chi so tang dan) de keo tung diem phia sau lap vao o trong.
+
+
+4. CHAY TAY ROTATE_ROUTE TREN 5 DIEM MAU VOI K = 3
+
+Danh sach ban dau (n = 5, k = 3, chi so bat dau moi la 2):
+["Kho Quan 1", "Cho Ben Thanh", "Nha tho Duc Ba", "Landmark 81", "Thao Dien"]
+
+- Lan 1 — Dao doan dau (chi so 0..1):
+  ["Cho Ben Thanh", "Kho Quan 1", "Nha tho Duc Ba", "Landmark 81", "Thao Dien"] -> 1 lan doi cho.
+
+- Lan 2 — Dao doan sau (chi so 2..4):
+  ["Cho Ben Thanh", "Kho Quan 1", "Thao Dien", "Landmark 81", "Nha tho Duc Ba"] -> 1 lan doi cho (doi chi so 2 va 4).
+
+- Lan 3 — Dao toan bo list (chi so 0..4):
+  ["Nha tho Duc Ba", "Landmark 81", "Thao Dien", "Kho Quan 1", "Cho Ben Thanh"] -> 2 lan doi cho ((0, 4) va (1, 3)).
+
+Tong so lan doi cho: 1 + 1 + 2 = 4 lan.
+
+- Vi sao 3 lan dao cho dung ket qua?
+  Neu chia mang thanh hai phan A (truoc diem k) va B (tu diem k den cuoi), ta co mang ban dau la A + B.
+  Dao A thanh A_dao, dao B thanh B_dao, roi dao ca (A_dao + B_dao) se duoc (B_dao_dao + A_dao_dao) = B + A.
+  Cac diem trong B chuyen len dau va van giu nguyen thu tu ban dau; cac diem trong A chuyen xuong cuoi va van giu nguyen thu tu ban dau.
+
+- So lan doi cho theo n:
+  Moi lan dao doan dai m ton m // 2 lan doi cho. Tong 3 doan co do dai (k - 1), (n - k + 1), va n, nen tong so lan doi cho luon trong khoang n // 2 den n - 1, tuc la O(n).
+
+- Bo nho phu so voi cach cat lat:
+  Thuat toan 3 lan dao chi dung vai bien chi so va bien dem nen bo nho phu la O(1) (hoan toan tai cho). Nguoc lai, cach cat lat (route[k-1:] + route[:k-1]) tao them list moi ton O(n) bo nho phu.
